@@ -50,6 +50,7 @@ Xiaomi Pad 6S Pro 12.4 (`sheng`) — Debian 13 (Trixie) 云端构建与实战避
 
 | 资产 | 说明 |
 | --- | --- |
+| [`README_upstream.md`](README_upstream.md) | 上游 `ianchb/debian-sheng` 原始 README（原封不动保留） |
 | [`doc/guide_zh_CN.md`](doc/guide_zh_CN.md) / [`doc/guide_en.md`](doc/guide_en.md) | 完整实战手册（UniXNU 风格）：有效方法、可用软件矩阵，以及弯路与踩坑的诚实复盘 |
 | [`doc/debian-sheng-single-boot-guide.md`](doc/debian-sheng-single-boot-guide.md) | 历史单篇笔记：单系统引导 |
 | [`doc/debian-sheng-install-guide.md`](doc/debian-sheng-install-guide.md) | 历史单篇笔记：安装流程 |

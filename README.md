@@ -50,6 +50,7 @@ All numbers below were measured on a real Xiaomi Pad 6S Pro 12.4, 12 GB + 512 GB
 
 | Asset | What it is |
 | --- | --- |
+| [`README_upstream.md`](README_upstream.md) | Original upstream `ianchb/debian-sheng` README (preserved verbatim) |
 | [`doc/guide_zh_CN.md`](doc/guide_zh_CN.md) / [`doc/guide_en.md`](doc/guide_en.md) | Full hands-on manual (UniXNU style): working methods, usable-software matrix, and honest post-mortems of dead ends |
 | [`doc/debian-sheng-single-boot-guide.md`](doc/debian-sheng-single-boot-guide.md) | Historical note: single-boot setup |
 | [`doc/debian-sheng-install-guide.md`](doc/debian-sheng-install-guide.md) | Historical note: installation |
