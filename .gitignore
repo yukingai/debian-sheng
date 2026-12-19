@@ -1,0 +1,21 @@
+# Large flashing images, downloaded packages, and local reference snapshots
+images/
+apps/
+waydroid-images/
+参考的Readme/
+*.img
+*.simg
+*.zip
+*.tar.gz
+*.tgz
+*.deb
+*.apk
+*.AppImage
+*.html
+*_files/
+
+# Python / OS artifacts
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

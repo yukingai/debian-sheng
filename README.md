@@ -1,143 +1,86 @@
+<div align="center">
+
 # debian-sheng
 
-> **Project Status**  
-> This project is still in its **early development stage**. Functionality may be incomplete and build results may contain unknown issues.  
-> If you encounter any problems, please open an [Issue](https://github.com/ianchb/debian-sheng/issues).
+Xiaomi Pad 6S Pro 12.4 (`sheng`) — Debian 13 (Trixie) cloud-build & hands-on archive repo, forked from `ianchb/debian-sheng`.
 
----
+**English** · [简体中文](README_zh_CN.md)
 
-## Overview
+[![Debian](https://img.shields.io/badge/Debian-13%20Trixie-A81D33?style=flat-square&logo=debian&logoColor=white)](https://www.debian.org/releases/trixie/)
+[![Kernel](https://img.shields.io/badge/Kernel-7.3.4--sm8550-4C1D3F?style=flat-square)](#)
+[![Upstream](https://img.shields.io/badge/Upstream-ianchb%2Fdebian--sheng-181717?style=flat-square&logo=github)](https://github.com/ianchb/debian-sheng)
+[![Companion](https://img.shields.io/badge/Companion%20Repo-HyperOS%20Restore%20%26%20Relock-F97316?style=flat-square)](https://github.com/yukingai/xiaomi-pad-6s-pro-hyperos-restore-relock)
 
-This project uses **GitHub Actions** to automatically build a Debian root filesystem for the Xiaomi Pad 6S Pro (sheng), providing a flashable `rootfs.img` and `boot.img`.  
-Simply start a workflow in your own repository and you will have a ready-to-use Debian environment.
+[Hardware Results](#verified-hardware-results) · [Docs & Assets](#docs--archive-navigation) · [Quick Start](#quick-start) · [Known Issues](#known-limitations) · [Acknowledgements](#acknowledgements)
 
----
+</div>
 
-## Getting Started
+> [!CAUTION]
+> **Read this before you flash anything.**
+>
+> If you are a tinkerer, an Android low-level enthusiast, or a mobile-flashing hobbyist — go wild. Hardware support for Debian 13 on the Xiaomi Pad 6S Pro is genuinely solid, and there is a lot of fun to be had.
+>
+> But if you are planning to flash Debian 13 on this tablet and use it as your **daily driver**, please don't. A plain **x86 laptop** will serve you far better.
+>
+> The reason is rescue-ability. When an x86 Linux/macOS machine bricks, a Live USB fixes it any time; Windows recovers after three failed boots into Windows Recovery. An Android tablet has none of that: **no interactive BIOS, no boot-device menu, no USB rescue**. When things go wrong, the cost is high and your data is on its own.
+>
+> **The bottom line: flashing Linux on real Android hardware is for learning and fun only — never make it your daily machine.**
 
-### 1. Fork & Enable Actions
+## Verified Hardware Results
 
-Click the **Fork** button at the top right to copy the repository to your GitHub account.
+All numbers below were measured on a real Xiaomi Pad 6S Pro 12.4, 12 GB + 512 GB.
 
-> <img width="718" height="139" alt="image" src="https://github.com/user-attachments/assets/a4504501-fc6d-4dac-9306-0d80df909a2c" />
+| Item | Test | Result |
+| --- | --- | --- |
+| GPU acceleration | Adreno 740 (`freedreno / FD740`, OpenGL 4.6) — `glmark2-wayland` | **4479** score (single-scene peak **6555 FPS**) |
+| CPU full load (8 cores) | `sysbench cpu --threads=8` | **17,261 events/s** |
+| 3-min 8-core thermal stress | `scripts/thermal_stress_monitor.py` | Zero throttling — clocks locked flat at `2016 / 2803 / 2956 MHz`; CPU peak `92.7 °C`, battery only `26.6 °C → 29.1 °C` |
+| UFS 4.0 real write | `dd oflag=direct`, 2 GB single-thread | **724 MB/s** |
+| 120 W private fast charge | `xiaomi-mipps-auth` handshake | Passed (`authentic_verified=1`, `apdo_max=120`) — read live via `scripts/power_supply_monitor.py` |
 
-Navigate to the **Actions** tab of your forked repository.  
-If Actions are disabled, click `I understand my workflows, go ahead and enable them`.
+## Known Limitations
 
-> <img width="853" height="94" alt="image" src="https://github.com/user-attachments/assets/2c478313-194c-4505-9d78-593e642e6f51" />
+- Audio DSP (`qcom-apm`) can time out in some scenarios, especially headless RDP sessions.
+- 7 PMIC temperature alarm sensors sit in deferred-probe state.
+- Camera and auto-rotation are not fully working yet.
+- Wi-Fi MAC address changes randomly after reboot (needs a fixed MAC).
+- After a bad power-off there is **no BIOS or USB rescue path** — this is exactly the caution above.
 
-### 2. Run the Build Workflow
+## Docs & Archive Navigation
 
-In the **Actions** page, select **"Build RootFS"** from the left sidebar, then click the **Run workflow** dropdown on the right.
+| Asset | What it is |
+| --- | --- |
+| [`doc/guide_zh_CN.md`](doc/guide_zh_CN.md) / [`doc/guide_en.md`](doc/guide_en.md) | Full hands-on manual (UniXNU style): working methods, usable-software matrix, and honest post-mortems of dead ends |
+| [`doc/debian-sheng-single-boot-guide.md`](doc/debian-sheng-single-boot-guide.md) | Historical note: single-boot setup |
+| [`doc/debian-sheng-install-guide.md`](doc/debian-sheng-install-guide.md) | Historical note: installation |
+| [`doc/debian-sheng-ssh-setup.md`](doc/debian-sheng-ssh-setup.md) | Historical note: SSH setup |
+| [`doc/rime-ice-and-vlc-setup.md`](doc/rime-ice-and-vlc-setup.md) | Historical note: Rime Ice input + VLC |
+| [`scripts/raw2simg.py`](scripts/raw2simg.py) | Fixes Windows `fastboot.exe` crashing with `std::bad_alloc` when flashing the 10.7 GB raw image |
+| [`scripts/thermal_stress_monitor.py`](scripts/thermal_stress_monitor.py) | 3-minute 8-core thermal & frequency monitor |
+| [`scripts/power_supply_monitor.py`](scripts/power_supply_monitor.py) | Live 120 W fast-charge voltage / current / wattage reader |
+| [`configs/rime/default.custom.yaml`](configs/rime/default.custom.yaml) | Rime Ice (雾凇拼音) patch |
+| [`configs/wireplumber/50-disable-alsa.conf`](configs/wireplumber/50-disable-alsa.conf) | Disable only the ALSA sound cards while keeping PipeWire RDP display streaming |
 
-You will see a list of configurable options (see [Advanced Configuration](#advanced-configuration) for details).  
-If you leave everything unchanged, the build will proceed with the **default settings**.
+## Quick Start
 
-> <img width="546" height="256" alt="image" src="https://github.com/user-attachments/assets/b109244d-ed3c-4f83-b6d0-5434fae64e68" />
+This repo inherits the upstream `ianchb/debian-sheng` GitHub Actions cloud build — no local Linux host needed.
 
-Click the green **Run workflow** button to start the build.
-
-> <img width="588" height="1058" alt="image" src="https://github.com/user-attachments/assets/33515229-3f18-431d-8966-04f3d42c9ea7" />
-
-### 3. Download Artifacts
-
-Once the workflow finishes, open the summary page of that run.  
-Under the **Artifacts** section, download `rootfs.img` and `boot.img`.
-
-> <img width="1454" height="1141" alt="image" src="https://github.com/user-attachments/assets/5f750de4-f124-4913-bfa4-9432125f3906" />
-
----
-
-## Advanced Configuration
-
-When you trigger the **Build RootFS** workflow via `workflow_dispatch`, the following inputs are available:
-
-| Parameter | Description | Options | Default |
-|-----------|-------------|---------|---------|
-| **Debian Version** | Debian version to install (Trixie = Debian 13, Forky = Debian 14) | `trixie` / `forky` | `trixie` |
-| **Desktop Environment** | Preinstalled desktop environment. Select `server` for a headless (no GUI) system. | `GNOME` / `KDE Plasma` / `server` | `KDE Plasma` |
-| **Plasma Mobile** | Install `plasma-mobile` instead of `plasma-desktop` when Desktop Environment is `KDE Plasma`. | `true` / `false` | `false` |
-| **Autologin** | Whether the created user should be logged in automatically. | `true` / `false` | `true` |
-| **Username** | Username for the non-root user. | string | `username` |
-| **Hostname** | System hostname. | string | `xiaomi-sheng` |
-| **System language** | System locale for the generated root filesystem. Selecting `None (C.UTF-8)` keeps the default locale; selecting another option generates that locale together with `en_US.UTF-8` and sets it as the system default. | `None (C.UTF-8)` / `en_US.UTF-8` / `zh_CN.UTF-8` / `zh_TW.UTF-8` / `ja_JP.UTF-8` / `ko_KR.UTF-8` / `de_DE.UTF-8` / `fr_FR.UTF-8` / `es_ES.UTF-8` / `ru_RU.UTF-8` | `None (C.UTF-8)` |
-| **Boot mode** | Determines which partition Debian boots from. See the [Flashing](#flashing-to-your-device) section for details. | `single (userdata)` – use the entire `userdata` partition; <br> `dual (linux)` – use a dedicated `linux` partition (dual boot); <br> `custom` – use a custom partition name (must be specified below) | `dual (linux)` |
-| **Quiet boot** | Enables a quieter boot flow with Plymouth splash support. For prebuilt kernels, this selects the `_plymouth.img` boot image; for custom kernels, it appends `quiet splash plymouth.ignore-serial-consoles fbcon=map:1` to the boot cmdline. This is ignored when Desktop Environment is set to `server`. | `true` / `false` | `true` |
-| **Custom partition** | Partition name to flash the rootfs to. **Required only when Boot mode is `custom`.** | any partition name (e.g. `debian`) | *(empty)* |
-| **Kernel source** | How to obtain the kernel image. **`prebuilt` is not available when Boot mode is `custom`.** | `prebuilt` – use a prebuilt kernel from [ianchb/sm8550-mainline](https://github.com/ianchb/sm8550-mainline); <br> `custom_build` – clone and compile a custom kernel from the repo specified below | `prebuilt` |
-| **Kernel Repo URL** | Git repository URL for the custom kernel. **Required when kernel source is `custom_build`.** | valid Git URL | `https://github.com/ianchb/sm8550-mainline` |
-| **Kernel Branch** | Branch to checkout from the kernel repository. **Required when kernel source is `custom_build`.** | branch name | `sheng-7.3.4` |
-| **Kernel Config** | Kernel config file name inside the repository. **Required when kernel source is `custom_build`.** | file name (e.g. `sm8550.config`) | `sm8550.config` |
-| **Firmware Repo URL** | Git repository URL for device firmware files. | valid Git URL | `https://github.com/ianchb/sheng-firmware` |
-| **Firmware Branch** | Branch to checkout from the firmware repository. | branch name | `master` |
-
-> **Notes**  
-> - To use a custom password, you **must** create a repository secret named `ROOTFS_PASSWORD` before running the workflow. The workflow maps this secret to an environment variable and uses it as the password for both the configured user and `root`.  
-> - If `ROOTFS_PASSWORD` is not set, the image will still be built, but the password will fall back to the insecure default value: `password`.  
-> - If you choose **Boot mode = `custom`**, you **must** fill in the **Custom partition** field.  
-> - If you choose **Kernel source = `custom_build`**, you **must** provide the **Kernel Repo URL**, **Kernel Branch**, and **Kernel Config** fields.  
----
-
-## About Some Packages...
-
-| Package | Description |
-|---------|-------------|
-| [xiaomi-mipps-auth](https://github.com/ianchb/xiaomi-mipps-auth) | Automatically negotiates MIPPS when a charger is connected, enabling fast charging up to 120 W and providing charging notifications. |
-| [xiaomi-charger-mode](https://github.com/ianchb/xiaomi-charger-mode) | Shows a simple charging screen and prevents a full system boot when a charger is connected while the device is powered off. |
-| [xiaomi-sheng-thp](https://github.com/ianchb/xiaomi-sheng-thp) | Processes touch data for finger input and stylus support. |
-| [xiaomi-pen-status](https://github.com/ianchb/xiaomi-pen-status) | Shows stylus connection and battery status, and automatically attempts the initial Bluetooth connection. |
-| [xiaomi-sheng-fingerprint](https://github.com/ianchb/xiaomi-sheng-fingerprint) | Provides TEE-based fingerprint reader support, including patches for `libfprint` and `fprintd`. |
-| [xiaomi-sheng-keyboard-helper](https://github.com/ianchb/xiaomi-sheng-keyboard-helper) | Supports the microphone indicator on the official keyboard and disables keyboard input based on the hinge angle. |
-
----
-
-## Flashing to Your Device
-
-### Prerequisites
-
-- Device with an **unlocked bootloader**.
-- **TWRP** recovery installed.
-- `fastboot` properly set up on your computer.
-
-> **Warning**  
-> The following steps modify device partitions and may brick your device or cause data loss. Back up your important data and make sure you understand each command.
-
-### Partition Setup (Two Modes)
-
-1. **Dual boot (keep existing OS)**  
-   Inside TWRP, use `parted` to shrink the `userdata` partition and create a new partition at the end, named e.g. `linux`.  
-   *The exact parted commands depend on your partition layout; only the concept is given here. You can refer to [alghiffaryfa19/Linux-xiaomi-sheng](https://github.com/alghiffaryfa19/Linux-xiaomi-sheng) for more information.*
-
-2. **Single boot (replace OS completely)**  
-   Use the `userdata` partition directly for Debian (erasing all previous data).
-
-### Flashing the Images
-
-The commands below assume:
-- You will boot Debian using **slot B**
-- The Debian partition is named **linux**
+1. Fork or use this repo, then trigger the **GitHub Actions** build workflow; artifacts are produced in the cloud.
+2. Download the image artifacts from the finished run.
+3. Boot the tablet into Fastboot mode and flash:
 
 ```bash
-# 1. Erase dtbo
-fastboot erase dtbo_b
-
-# 2. Flash the boot image
-fastboot flash boot_b boot.img
-
-# 3. Flash the root filesystem to the linux partition
-fastboot flash linux rootfs.img
-
-# 4. Reboot
-fastboot reboot
+fastboot flash boot boot.img
+fastboot flash superuser superuser.img   # if provided by the build
+# If flashing the 10.7 GB raw image on Windows crashes with std::bad_alloc,
+# convert it first:  python scripts/raw2simg.py raw.img
+fastboot flash userdata <image>.img
 ```
 
-After rebooting, the device should start from slot B and boot into Debian.  
+See [`doc/guide_en.md`](doc/guide_en.md) for the full walkthrough, and the upstream [ianchb/debian-sheng](https://github.com/ianchb/debian-sheng) for build details.
 
----
+## Acknowledgements
 
-## Credits
+Huge thanks to [@ianchb](https://github.com/ianchb), [@map220v](https://github.com/map220v), [@alghiffaryfa19](https://github.com/alghiffaryfa19), and [@code002-2](https://github.com/code002-2) — this repo stands on their work.
 
-This project benefits from the following outstanding work and community support:
-
-- **map220v** – for TWRP, the mainline kernel port and many device-specific adaptations that make Linux run on the Xiaomi Pad 6S Pro (sheng).
-- **alghiffaryfa19** – for providing the original build scripts, from which this project is derived and modified.
+Want to go back to stock HyperOS and re-lock the bootloader? See the companion repo: [yukingai/xiaomi-pad-6s-pro-hyperos-restore-relock](https://github.com/yukingai/xiaomi-pad-6s-pro-hyperos-restore-relock).

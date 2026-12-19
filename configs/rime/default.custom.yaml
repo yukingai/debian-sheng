@@ -1,0 +1,14 @@
+# Rime 全局配置补丁（小米平板 6S Pro / Debian 13 GNOME Wayland）
+# 仅启用雾凇拼音全拼，每页 9 个候选词
+patch:
+  schema_list:            # 启用的输入方案
+    - schema: rime_ice    # 雾凇拼音（全拼）
+
+  menu/page_size: 9       # 每页显示 9 个候选词
+
+  ascii_composer/good_old_caps_lock: false   # CapsLock 不保持大写态
+  ascii_composer/switch_key:                 # 临时中英切换
+    Shift_L: inline_ascii    # 左 Shift：临时英文（本次输入内生效）
+    Shift_R: commit_code     # 右 Shift：直接上屏原文
+    Control_L: noop
+    Control_R: noop
